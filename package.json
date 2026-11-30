@@ -1,6 +1,6 @@
 {
   "name": "w-dwdata-twstock",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "dist/w-dwdata-twstock.umd.js",
   "dependencies": {
     "w-dwdata-yahoo": "^1.0.1",

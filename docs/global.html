@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="utf-8">
+    <title>Global - Documentation</title>
+    
+    
+    <script src="scripts/prettify/prettify.js"></script>
+    <script src="scripts/prettify/lang-css.js"></script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc.css">
+    <script src="scripts/nav.js" defer></script>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<input type="checkbox" id="nav-trigger" class="nav-trigger" />
+<label for="nav-trigger" class="navicon-button x">
+  <div class="navicon"></div>
+</label>
+
+<label for="nav-trigger" class="overlay"></label>
+
+<nav >
+    
+    
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#WDwdataTwstock">WDwdataTwstock</a></li><li><a href="global.html#normalizeSymbol">normalizeSymbol</a></li></ul>
+    
+</nav>
+
+<div id="main">
+    
+    <h1 class="page-title">Global</h1>
+    
+
+    
+
+
+
+
+<section>
+
+<header>
+    
+        <h2>
+        
+            
+        
+        </h2>
+        
+    
+</header>
+
+<article>
+    
+        <div class="container-overview">
+        
+            
+
+<dl class="details">
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+            
+
+            
+        
+        </div>
+    
+
+    
+
+    
+
+    
+    
+    
+
+     
+
+    
+
+    
+
+    
+        <h3 class="subsection-title">Methods</h3>
+
+        
+            
+
+    
+
+    <h4 class="name" id="WDwdataTwstock"><span class="type-signature"></span>WDwdataTwstock<span class="signature">()</span><span class="type-signature"> &rarr; {Object}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>建立台股(上市、上櫃、ETF、指數)日線之下載、存檔、同步與取代號之函數。
+本套件為共用核心w-dwdata-yahoo之薄包裝：只提供台股之代號規則與opt.market；請求、重試、節制、清理、還原、落檔、同步與選項之檢測由核心提供，各函數之參數、回傳、錯誤語意與共用選項見核心之說明(https://github.com/yuda-lyu/w-dwdata-yahoo)。
+downloadData(symbol, timeStart, timeEnd, opt)下載期間(含兩端，以交易所當地之日期)之日線並還原價格；saveData(name, symbol, opt)下載自opt.dayStart至今之全部日線並整檔覆寫存為&lt;opt.fdData&gt;/<name>/&lt;代號&gt;.json；syncData(name, symbol, opt)建立定時同步任務{ run, stop }；getCode(symbol, opt)不連網取得資料來源所用之代號。
+代號：個股與ETF為4~6位數字接可選之1個字母(如'2330'、'00878'、'00631L')，可帶'.TW'(上市)或'.TWO'(上櫃)，未帶後綴時依opt.market(預設'TW')補上；指數如'^TWII'。大小寫皆可。格式不合即拋(或reject)'invalid symbol: must be a Taiwan stock code like ...'，先於任何連網。
+opt.market('TW'或'TWO')：給了而不是此二值、或讀取拋錯即拋(或reject)'invalid opt.market: must be one of 'TW', 'TWO''；代號已帶後綴而與之不同者拋'invalid opt.market: must be the same as the suffix of symbol'。四個函數皆適用。</p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="WDwdataTwstock.mjs.html">WDwdataTwstock.mjs</a>, <a href="WDwdataTwstock.mjs.html#line5">line 5</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-examples">Example</h5>
+    
+    <pre class="prettyprint"><code>import WDwdataTwstock from 'w-dwdata-twstock'
+
+let { downloadData, saveData, syncData, getCode } = WDwdataTwstock()
+console.log(getCode('2330'))
+// => '2330.TW'
+console.log(getCode('6488', { market: 'TWO' }))
+// => '6488.TWO'</code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳物件 { downloadData, saveData, syncData, getCode }</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id="normalizeSymbol"><span class="type-signature"></span>normalizeSymbol<span class="signature">(symbol, view)</span><span class="type-signature"> &rarr; {String}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>將使用者給之台股代號轉為資料來源所用之代號(內部使用，由共用核心之四個函數呼叫，亦由getCode公開)。
+個股與ETF為4~6位數字接可選之1個字母(如'2330'、'00878'、'00631L')，可帶市場後綴'.TW'(上市)或'.TWO'(上櫃)，未帶後綴時由opt.market決定(預設'TW')，轉為'&lt;代號&gt;.&lt;後綴&gt;'；指數為'^'接1~8個字母或數字(如'^TWII')，不加後綴。大小寫皆可(轉為大寫)。
+代號格式不合即拋錯(訊息不帶輸入值)，代號之錯誤先於opt.market之錯誤。opt.market經view.strict取自核心之opt快照：undefined與null視為未給；給了而不是'TW'或'TWO'、或讀取拋錯即拋(不改用預設：錯值會使資料靜默來自別處)，任何代號皆檢測(含指數)；代號已帶後綴而與opt.market不同者拋錯；指數不受opt.market影響。後綴用錯時不自動改試另一個市場。</p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="market.mjs.html">market.mjs</a>, <a href="market.mjs.html#line17">line 17</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>symbol</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>代號</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>view</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>共用核心提供之opt快照讀取視圖{ rd, strict }</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳資料來源所用之代號</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">String</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
+    
+
+    
+
+    
+</article>
+
+</section>
+
+
+
+
+    
+    
+</div>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Nov 30 2026 16:50:12 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+</footer>
+
+<script>prettyPrint();</script>
+<script src="scripts/polyfill.js"></script>
+<script src="scripts/linenumber.js"></script>
+
+
+
+</body>
+</html>
