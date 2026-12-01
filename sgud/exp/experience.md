@@ -26,3 +26,9 @@
 - **「讀取失敗不拒」之變異要單獨殺**:以`view.rd.read`取原值(讀取拋錯為`undefined`)再自行檢查無效值,才保留「無效值仍拒」而只拿掉讀取失敗之拒絕;直接改用`view.rd`會同時放過兩者,分不出由哪一案抓到.
 - **套件根未入版控之檔會進npm包**:本套件無`files`欄位與`.npmignore`,除npm固定排除者(如`package-lock.json`)外,套件根未被`.gitignore`列出之檔(含說明用之暫存文件)皆入包;提交與發布前以`npm pack --dry-run`核對清單.
 - 上節所述之`src/opts.mjs`等實作與其測試已移至核心,上節為原型時期之紀錄.
+
+## 連動升級核心1.0.2後之修正(2026-12-01)
+
+- **Proxy之`get`陷阱不再算「讀取」**:核心1.0.2改經wsemi 1.9.91之`getOptReader`讀`opt`,每鍵只取一次描述子(`Object.getOwnPropertyDescriptor`),Proxy之`get`、`has`、`ownKeys`陷阱不被諮詢;核心1.0.1之快照為`hasOwnProperty`(觸發`getOwnPropertyDescriptor`陷阱)後再`o[k]`(觸發`get`陷阱).以Proxy表達「鍵之讀取拋錯」之測試改用`getOwnPropertyDescriptor`陷阱(新舊讀法皆拒);只用`get`陷阱者釘住的是讀法而非規則,讀法一改即紅.
+- **判定紅燈歸屬先以探針對新舊版各跑一次**:探針以Proxy記錄被諮詢之陷阱,並對四入口各試「`get`陷阱拋錯」「`getOwnPropertyDescriptor`陷阱拋錯」「存取器拋錯」「`get`陷阱與描述子不一致」;舊版以`npm pack`取得、解到`./tmp`之鏡像根(只複製檔、不建連結),以鏡像根為工作目錄跑測試,堆疊之路徑可確認載入的是鏡像內之版本.
+- **上游之下游影響表會漏列**:核心之修正報告以訊息字面Grep下游而判本套件「測試不受影響」,實際E6以`get`陷阱為夾具而紅;改讀取機制之上游輪,下游之`new Proxy(`、`defineProperty(`夾具亦須盤點(見`sgud/feedback/feedback.md`).

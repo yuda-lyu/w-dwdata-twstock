@@ -32,6 +32,18 @@ let throwsMarket = () => {
     return o
 }
 
+//trapMarket, 目標之market為TWO之Proxy, 讀market時指定之陷阱(getOwnPropertyDescriptor或get)拋錯
+let trapMarket = (trap) => {
+    return new Proxy({ market: 'TWO' }, {
+        [trap]: (t, k) => {
+            if (k === 'market') {
+                throw new Error('boom')
+            }
+            return trap === 'get' ? t[k] : Reflect.getOwnPropertyDescriptor(t, k)
+        },
+    })
+}
+
 
 describe('unit-market', function() {
 
@@ -78,7 +90,7 @@ describe('unit-market', function() {
         }
     })
 
-    it('M4 opt.market: 未帶後綴者依之補上(預設TW); 指數不受影響; 讀取拋錯即拒; opt本身不可讀即拒', function() {
+    it('M4 opt.market: 未帶後綴者依之補上(預設TW); 指數不受影響; 讀取拋錯(存取器之getter、Proxy之getOwnPropertyDescriptor陷阱)即拒, Proxy之get陷阱不被諮詢; opt本身不可讀即拒', function() {
         assert.strictEqual(getCode('6488', { market: 'TWO' }), '6488.TWO')
         assert.strictEqual(getCode('6488', { market: 'TW' }), '6488.TW')
         assert.strictEqual(getCode('6488', {}), '6488.TW')
@@ -89,10 +101,13 @@ describe('unit-market', function() {
         assert.strictEqual(getCode('2330.tw', { market: 'TW' }), '2330.TW')
         //指數
         assert.strictEqual(getCode('^TWII', { market: 'TWO' }), '^TWII')
-        //market讀取拋錯即拒(不改用預設), 任何代號皆然
+        //market讀取拋錯即拒(不改用預設), 任何代號皆然; 讀取指取自有屬性之描述子(存取器另呼叫其getter一次), 故存取器之getter或Proxy之getOwnPropertyDescriptor陷阱拋錯即讀取拋錯
         for (let s of ['2330', '2330.TW', '^TWII']) {
             assert.throws(() => getCode(s, throwsMarket()), (err) => err.message === MSG_MARKET, s)
+            assert.throws(() => getCode(s, trapMarket('getOwnPropertyDescriptor')), (err) => err.message === MSG_MARKET, `gOPD ${s}`)
         }
+        //market只經描述子讀一次: Proxy之get陷阱不被諮詢, 使用之值即描述子之值(TWO)
+        assert.strictEqual(getCode('6488', trapMarket('get')), '6488.TWO')
         //opt本身不可讀即拒(共用核心)
         assert.throws(() => getCode('2330', revoked()), (err) => err.message === MSG_OPT)
     })

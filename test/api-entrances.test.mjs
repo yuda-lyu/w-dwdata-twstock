@@ -196,7 +196,8 @@ describe('api-entrances', function() {
         await refused(`e5-${k++}`, '6488.TWO', mk({ market: 'TW' }), MSG_CONFLICT)
     })
 
-    it('E6 opt.market讀取拋錯(存取器、Proxy之陷阱): 四入口皆拒(不改用預設市場), 不連網、不建夾', async function() {
+    it('E6 opt.market讀取拋錯(存取器之getter、Proxy之getOwnPropertyDescriptor陷阱): 四入口皆拒(不改用預設市場), 不連網、不建夾', async function() {
+        //W6: market只經自有屬性之描述子讀一次(存取器呼叫其getter一次), 取描述子或getter拋錯即讀取拋錯
         let getter = mk()
         Object.defineProperty(getter, 'market', {
             enumerable: true,
@@ -205,12 +206,13 @@ describe('api-entrances', function() {
             },
         })
         await refused('e6-getter', '2330', getter, MSG_MARKET)
+        //Proxy只觸發getOwnPropertyDescriptor陷阱(get陷阱不被諮詢, 見unit-market M4), 故讀取拋錯為該陷阱拋錯; 目標之market為合格之TWO, 若被放行則以TWO下載
         let trap = new Proxy(mk({ market: 'TWO' }), {
-            get: (t, k) => {
+            getOwnPropertyDescriptor: (t, k) => {
                 if (k === 'market') {
                     throw new Error('boom')
                 }
-                return t[k]
+                return Reflect.getOwnPropertyDescriptor(t, k)
             },
         })
         await refused('e6-proxy', '6488', trap, MSG_MARKET)

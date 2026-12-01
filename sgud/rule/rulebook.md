@@ -9,7 +9,7 @@
 ## 軸
 
 - **代號**:個股與ETF(4~6位數字加可選之1個字母)、市場後綴(無、`.TW`、`.TWO`)、指數(`^TWII`);大小寫;非字串與非ASCII.
-- **`opt.market`**:未給、`null`、`TW`、`TWO`、給了而無效(含假值`''`、`0`、`false`與`[]`、`{}`)、讀取拋錯(存取器、Proxy之陷阱)、與代號之後綴相符或不符;`opt`本身不可讀(核心W15).
+- **`opt.market`**:未給、`null`、`TW`、`TWO`、給了而無效(含假值`''`、`0`、`false`與`[]`、`{}`)、讀取拋錯(存取器之getter、Proxy之`getOwnPropertyDescriptor`陷阱;Proxy之`get`陷阱不被諮詢)、與代號之後綴相符或不符;`opt`本身不可讀(核心W15).
 - **入口**:`getCode`、`downloadData`、`saveData`、`syncData`(四者皆經同一`normalizeSymbol`).
 
 ## 規則
@@ -19,6 +19,7 @@
 - 代號先驗格式再轉來源所用之代號,格式不合於連網前拋`invalid symbol: must be a Taiwan stock code like '2330', '2330.TW', '6488.TWO' or '00878', or an index like '^TWII'`(固定訊息,不帶輸入值).
 - 個股與ETF:代號(去後綴後)為`/^[0-9]{4,6}[A-Za-z]?$/`(如`2330`、`00878`、`006208`、`00631L`、`2882B`),後綴`/^(.+)\.(TW|TWO)$/i`(`.TW`上市、`.TWO`上櫃);未帶後綴時補`opt.market`(`'TW'`或`'TWO'`,預設`'TW'`);轉為`<代號大寫>.<後綴大寫>`.指數:`/^\^[A-Za-z0-9]{1,8}$/`,轉大寫,不加後綴,不受`opt.market`影響.只收ASCII(先驗格式再轉大寫).
 - `opt.market`屬決定資料口徑之選項,經核心之`view.strict`讀同一份快照:`undefined`與`null`視為未給;給了而不是`'TW'`或`'TWO'`、或讀取拋錯即拒`invalid opt.market: must be one of 'TW', 'TWO'`(任何代號皆檢測,含指數);代號已帶後綴而與`opt.market`不同者拒`invalid opt.market: must be the same as the suffix of symbol`;代號格式之錯誤先於`opt.market`之錯誤(核心於呼叫`normalizeSymbol`前已把`market`讀入快照,讀取拋錯者於`view.strict`時才拒).
+- `opt.market`之讀取(快照由核心經wsemi之`getOptReader`取得):每鍵只經一次`Object.getOwnPropertyDescriptor`讀自有屬性(存取器以`opt`為`this`呼叫其getter一次;Proxy只觸發`getOwnPropertyDescriptor`陷阱,`get`、`has`、`ownKeys`陷阱不被諮詢),**讀取拋錯指取描述子或getter拋錯**;使用之值即描述子之值(檢測之值即使用之值).測試:`unit-market` M4(存取器、`getOwnPropertyDescriptor`陷阱即拒;`get`陷阱拋錯而描述子為`'TWO'`者照用`'TWO'`)、`api-entrances` E6(存取器、`getOwnPropertyDescriptor`陷阱,四入口皆拒).
 - 四入口一致:皆於連網、建夾、寫檔之前經同一`normalizeSymbol`(`getCode`、`syncData`同步拋錯,`downloadData`、`saveData`reject);回傳另受核心之另驗(通用之Yahoo代號規則且已大寫,核心W21).
 - 後綴用錯(上市之代號配`.TWO`、上櫃之代號配`.TW`)時來源回404,`downloadData`回`[]`,不自動改試另一個市場(實測:`6488`預設為上市,無資料;`6488.TWO`有資料).
 - 不收:美股代號、位數不對者、含空白與路徑或查詢字元者.
@@ -34,7 +35,7 @@
 
 ### TW2 相依、建置與發布
 
-- `dependencies`為`w-dwdata-yahoo ^1.0.1`、`wsemi ^1.9.90`;不依賴axios;不用`peerDependencies`.
+- `dependencies`為`w-dwdata-yahoo ^1.0.2`、`wsemi ^1.9.91`;不依賴axios;不用`peerDependencies`.
 - dist(`main`)由rollup沿深層引用打包核心與wsemi之模組(`toolg/gDistRollup.mjs`之`external`只列`path`、`fs`);**核心之任何修正須待本套件重建發布才到達以`main`引用者:核心發布即連動重建本套件**.
 - `toolg/`與`script.txt`依主控之發布與建置腳本規格(與核心同型),不另立寫法.
 - 檢查:於副本以`toolg/gDistRollup.mjs`建dist,`require`與`import`皆可載入、`getCode('2330')`為`2330.TW`,dist內之`require`只有`path`與`fs`.
@@ -57,3 +58,4 @@
 ## 破壞性變更紀錄
 
 - 1.0.0(首版,改為核心之薄包裝):相對原型(單一套件之實作)之刻意差異——`opt`不可讀即拒(原型:視為未給);`opt`為陣列、函數、類別實例或其他非一般物件即拒(原型:數字、字串等非物件亦非函數之值視為未給,陣列、函數、類別實例之鍵照讀);只讀`opt`之自有屬性(原型:繼承之鍵亦讀);`opt.market`讀取拋錯即拒(原型:視為未給);`opt.market`之訊息改為`must be one of 'TW', 'TWO'`與`must be the same as the suffix of symbol`;`syncData`於建立時取`opt`之快照,其後各輪以同一快照執行,建立後改`opt`不影響(原型:每輪重讀呼叫端之`opt`).其餘共用行為之差異見核心帳本〈破壞性變更紀錄〉.
+- 1.0.2(連動升級核心1.0.2、wsemi 1.9.91;相對1.0.1):①`opt.market`只經自有屬性之描述子讀一次,Proxy之`get`陷阱不被諮詢——`get`陷阱拋錯而描述子之值合格者改為照用描述子之值(1.0.1:經`get`陷阱讀取,拋錯即拒`invalid opt.market: must be one of 'TW', 'TWO'`);存取器之getter或`getOwnPropertyDescriptor`陷阱拋錯者照舊拒.②代號無效且`opt`本身非一般物件或不可讀時,`getCode`先報代號之訊息(`syncData`、`downloadData`、`saveData`仍先報`invalid opt: must be a readable object`;1.0.1:四入口皆先報`opt`),係核心依V4丙於`getCode`不另拒`opt`本身而由`normalizeSymbol`之`view.strict`拒之所致,本套件無測試釘住此組合.其餘見核心帳本〈破壞性變更紀錄〉.
