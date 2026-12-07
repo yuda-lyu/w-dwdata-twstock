@@ -1,13 +1,13 @@
 {
   "name": "w-dwdata-twstock",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "main": "dist/w-dwdata-twstock.umd.js",
   "dependencies": {
-    "w-dwdata-yahoo": "^1.0.9",
-    "wsemi": "^1.9.104"
+    "w-dwdata-yahoo": "^1.0.10",
+    "wsemi": "^1.9.106"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.35"
+    "w-package-tools": "^1.1.36"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",
