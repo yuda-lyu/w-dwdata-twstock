@@ -8,8 +8,25 @@ A download tool for Taiwan stock daily data (listed stocks, ETFs and the TAIEX i
 [![npm download](https://img.shields.io/npm/dm/w-dwdata-twstock.svg)](https://npmjs.org/package/w-dwdata-twstock) 
 [![jsdelivr download](https://img.shields.io/jsdelivr/npm/hm/w-dwdata-twstock.svg)](https://www.jsdelivr.com/package/npm/w-dwdata-twstock)
 
-## Documentation
-To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-dwdata-twstock/global.html).
+## 定位
+台股(上市櫃、ETF、指數)日線下載、還原、落檔與同步工具
+
+## 何時用 / 不適用
+- 適用:下載台股上市、上櫃之個股與 ETF 及指數(如 `^TWII`)之日線,並取得依除權息與分割還原之價格.
+- 適用:以台股慣用代號(如 `2330`、`6488` 配 `market: 'TWO'`)取數,後綴由本套件補上.
+- 適用:把日線整檔覆寫存成 JSON 檔,或定時同步長期更新.
+- 不適用:美股請用 `w-dwdata-usstock`;其他市場或任意 Yahoo 代號請用 `w-dwdata-yahoo`.
+- 不適用:三大法人、融資融券與期貨行情不在本套件;上市與期貨之日報請用 `w-dwdata-twexch`,上櫃之單日資料請用 `w-dwdata-hub`.
+- 不適用:只提供日線,分鐘等其他週期不支援.
+
+## API 一覽
+<!-- wpt:api:start files=WDwdataTwstock.mjs -->
+
+| 名稱 | 參數 | 說明 |
+| --- | --- | --- |
+| WDwdataTwstock |  | 建立台股(上市、上櫃、ETF、指數)日線之下載、存檔、同步與取代號之函數。 |
+
+<!-- wpt:api:end -->
 
 ## Installation
 
@@ -60,6 +77,53 @@ async function test() {
 
 }
 test()
+```
+
+## 用法
+
+下例以本機假伺服器代替資料來源,離線可執行;實際使用時不給 `endpoint`,即向來源請求(需連網).
+
+```alias
+import http from 'http'
+import WDwdataTwstock from 'w-dwdata-twstock/src/WDwdataTwstock.mjs'
+
+let { getCode, downloadData } = WDwdataTwstock()
+
+//來源所用之代號(不連網)
+console.log(getCode('2330'), getCode('6488', { market: 'TWO' }), getCode('^twii'))
+// => 2330.TW 6488.TWO ^TWII
+
+//本機假伺服器: 回應兩個交易日之合成日線, 並記下收到之路徑
+let paths = []
+let ts = (day) => Date.parse(`${day}T01:00:00Z`) / 1000 //台北09:00
+let body = {
+    chart: {
+        result: [{
+            meta: { currency: 'TWD', gmtoffset: 28800 },
+            timestamp: [ts('2020-01-02'), ts('2020-01-03')],
+            indicators: {
+                quote: [{ open: [10, 11], high: [12, 13], low: [9, 10], close: [11, 12], volume: [1000, 2000] }],
+                adjclose: [{ adjclose: [5.5, 6] }],
+            },
+        }],
+        error: null,
+    },
+}
+let server = http.createServer((req, res) => {
+    paths.push(req.url.split('?')[0])
+    res.end(JSON.stringify(body))
+})
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+let opt = { endpoint: `http://127.0.0.1:${server.address().port}/v8/finance/chart/`, timeInterval: 0 }
+
+//下載上櫃個股之日線(含兩端)
+let rows = await downloadData('6488', '2020-01-01', '2020-01-31', { ...opt, market: 'TWO' })
+console.log(paths[0])
+// => /v8/finance/chart/6488.TWO
+console.log(rows.length, rows[0].time, rows[0].CloseAdj)
+// => 2 2020-01-02T00:00:00 5.5
+
+server.close()
 ```
 
 ## Core
@@ -122,3 +186,6 @@ test()
 - **股票股利記為分割**：`2330.TW` 於 2000 ~ 2009 年之配股，來源記為 `splits`(如 `128:100`、`114.0867:100`，分子與分母可為非整數)；`saveData` 與 `useEvents` 原樣回傳。
 - 個股與 ETF 只收 4 ~ 6 位數字加可選之 1 個字母之代號、後綴只收 `.TW` 與 `.TWO`(指數另依上表之 `^` 格式)；興櫃等其他板別、權證與債券是否可由來源取得未驗證。
 - 全史之檔不小(實測 `2330.TW` 自 2000-01-04 共 6,688 列，約 1.8 MB；`^TWII` 自 1997-07-02 共 7,206 列，約 2.0 MB)；`opt.dayStart` 可縮小範圍。
+
+## Documentation
+To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-dwdata-twstock/global.html).
