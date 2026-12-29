@@ -170,7 +170,7 @@ server.close()
 
 代號已帶後綴而與 `opt.market` 不同者拒絕 `invalid opt.market: must be the same as the suffix of symbol`。上列拒絕皆先於任何連網、建立資料夾與寫檔：`getCode` 與 `syncData` 同步拋錯，`downloadData` 與 `saveData` 之 Promise reject。
 
-讀取拋錯：`market` 由核心經 wsemi 之 `getOptReader` 只讀一次，取其自有屬性之描述子(`Object.getOwnPropertyDescriptor`；存取器另以 `opt` 為 `this` 呼叫其 getter 一次)，取描述子或 getter 拋錯即為讀取拋錯。Proxy 只觸發 `getOwnPropertyDescriptor` 陷阱，`get` 陷阱不被諮詢，使用之值即描述子之值(1.0.2 起；1.0.1 時 `get` 陷阱拋錯亦拒)。
+讀取拋錯：`market` 由核心經 wsemi 之 `getOptReader` 只讀一次，取其自有屬性之描述子(`Object.getOwnPropertyDescriptor`；存取器另以 `opt` 為 `this` 呼叫其 getter 一次)，取描述子或 getter 拋錯即為讀取拋錯。Proxy 之各鍵只經 `getOwnPropertyDescriptor` 陷阱讀取，另為判定是否為一般物件觸發 `getPrototypeOf` 一次；`get` 陷阱不被諮詢，使用之值即描述子之值(1.0.2 起；1.0.1 時 `get` 陷阱拋錯亦拒)。
 
 ## Tests
 
