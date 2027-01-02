@@ -2,7 +2,7 @@
 
 本檔為當前已開發功能之最新狀態(現況),接續工作時先讀此檔.只記現況,過程寫入`sgud/exp/experience.md`;規則(藍圖)見`sgud/rule/rulebook.md`;共用行為之現況見核心`w-dwdata-yahoo`之`sgud/state/state.md`.
 
-本套件為共用核心`w-dwdata-yahoo`(現用1.0.27)之薄包裝;版本以`package.json`為準,`dist/`、`docs/`由發布列(`script.txt`)產製.
+本套件為共用核心`w-dwdata-yahoo`(現用1.0.30)之薄包裝;版本以`package.json`為準,`dist/`、`docs/`由發布列(`script.txt`)產製.
 
 ## 功能與狀態
 
@@ -16,6 +16,7 @@
 
 ## 最近一次驗證
 
+- 2027-01-02:核心1.0.30(請求與同步改用`w-dwdata-source`,停抓、轉址、`Retry-After`之改變見核心README〈Breaking changes〉)、wsemi 1.9.137、Node 26.15.1,`npm test`全套12案綠;`src`未改,打包設定補列`zlib`、`crypto`.未對真實來源實跑.
 - 2026-12-29:核心1.0.27、wsemi 1.9.129、Node 26.15.1,`npm test`全套12案綠;`test/tools/liveNetwork.mjs`對真實來源全數通過.`src`未改.以下為較早之驗證.
 - 日期:2026-12-01(連動升級後之修正輪:`api-entrances` E6之Proxy案釘住舊讀法而紅).核心1.0.2、wsemi 1.9.91、Node 24.22.1;`src`未改.
 - 測試:`npm test`全套12案(unit 6、api 6)綠,連跑5次皆綠;修前(本輪改測試前)11綠1紅(E6`getCode e6-proxy`,重現連動跟跑之紅燈).

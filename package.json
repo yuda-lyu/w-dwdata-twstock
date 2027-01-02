@@ -1,14 +1,14 @@
 {
   "name": "w-dwdata-twstock",
-  "version": "1.0.26",
+  "version": "1.0.27",
   "description": "台股(上市櫃、ETF、指數)日線下載、還原、落檔與同步工具",
   "main": "dist/w-dwdata-twstock.umd.js",
   "dependencies": {
-    "w-dwdata-yahoo": "^1.0.27",
-    "wsemi": "^1.9.129"
+    "w-dwdata-yahoo": "^1.0.30",
+    "wsemi": "^1.9.137"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.47"
+    "w-package-tools": "^1.1.51"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",

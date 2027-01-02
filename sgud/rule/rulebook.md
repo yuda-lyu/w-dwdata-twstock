@@ -36,7 +36,7 @@
 ### TW2 相依、建置與發布
 
 - `dependencies`為`w-dwdata-yahoo ^1.0.2`、`wsemi ^1.9.91`;不依賴axios;不用`peerDependencies`.
-- dist(`main`)由rollup沿深層引用打包核心與wsemi之模組(`toolg/gDistRollup.mjs`之`external`只列`path`、`fs`);**核心之任何修正須待本套件重建發布才到達以`main`引用者:核心發布即連動重建本套件**.
+- dist(`main`)由rollup沿深層引用打包核心與wsemi之模組(`toolg/gDistRollup.mjs`之`external`只列Node內建之`path`、`fs`、`zlib`、`crypto`(後兩者為核心內嵌之`w-dwdata-source`所用));**核心之任何修正須待本套件重建發布才到達以`main`引用者:核心發布即連動重建本套件**.
 - `toolg/`與`script.txt`依主控之發布與建置腳本規格(與核心同型),不另立寫法.
 - 檢查:於副本以`toolg/gDistRollup.mjs`建dist,`require`與`import`皆可載入、`getCode('2330')`為`2330.TW`,dist內之`require`只有`path`與`fs`.
 
